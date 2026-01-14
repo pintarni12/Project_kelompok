@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Register - SI Pengaduan</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header>
+    <div class="brand"></div>
+  </header>
+
+  <div class="container">
+    <div class="card" style="max-width:560px; margin:50px auto;">
+      <h3>Register</h3>
+
+      <div style="margin-top:40px;">
+        <label>Nama Lengkap</label>
+        <input id="nama" type="text" placeholder="Nama lengkap">
+      </div>
+
+      <div style="margin-top:40px;">
+        <label>Email</label>
+        <input id="email" type="text" placeholder="email@gmail.com">
+      </div>
+
+      <div style="margin-top:40px;">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="password">
+      </div>
+
+      <div style="margin-top:40px;">
+        <label>Role</label>
+        <select id="role">
+          <option value="mahasiswa">Mahasiswa</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+
+      <div style="margin-top:20px;">
+        <button class="btn" id="btnRegister">Register</button>
+        <button class="btn secondary" id="btnBack">Kembali</button>
+      </div>
+
+      <p id="msg" style="color:red; margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    document.getElementById("btnRegister").addEventListener("click", async () => {
+
+      const nama = document.getElementById("nama").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const role = document.getElementById("role").value;
+
+      if (!nama || !email || !password) {
+        document.getElementById("msg").innerText = "Semua field wajib diisi.";
+        return;
+      }
+
+      const res = await fetch(API_BASE + "/auth/register", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ nama, email, password, role })
+      });
+
+      const json = await res.json();
+
+      if (json.message) {
+        alert(json.message);
+        if (json.message.includes("berhasil")) {
+          location.href = "login.html";
+        }
+      } else {
+        document.getElementById("msg").innerText = "Register gagal.";
+      }
+    });
+
+    document.getElementById("btnBack").addEventListener("click", () => {
+      location.href = "login.html";
+    });
+  </script>
+
+</body>
+</html>

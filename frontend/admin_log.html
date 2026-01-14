@@ -1,0 +1,117 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Admin - Log Penanganan</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">Pengaduan - Admin</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="admin_log.html">Log Penanganan</a>
+      <a href="login.html">Logout</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h3>Log Penanganan</h3>
+
+      <div style="margin-bottom:12px;">
+        <input id="search" placeholder="Search..." style="padding:8px; width:220px;">
+        <button class="btn" id="btnRefresh">Refresh</button>
+      </div>
+
+      <div style="overflow:auto;">
+        <table class="table" id="tableLog">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Pengadu</th>
+              <th>Ruang</th>
+              <th>Status</th>
+              <th>Waktu</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+async function loadPengaduan() {
+  const token = localStorage.getItem("token");
+
+  const res = await fetch(API_BASE + "/admin/pengaduan", {
+    headers: { Authorization: token ? "Bearer " + token : "" }
+  });
+
+  const json = await res.json();
+  const data = json.data;
+
+  const tbody = document.querySelector("#tableLog tbody");
+  tbody.innerHTML = "";
+
+  if (!Array.isArray(data)) {
+    tbody.innerHTML = "<tr><td colspan='6'>Data kosong</td></tr>";
+    return;
+  }
+
+function formatTanggal(waktu) {
+  const date = new Date(waktu);
+
+  const tahun = date.getFullYear();
+  const bulan = String(date.getMonth() + 1).padStart(2, '0');
+  const hari = String(date.getDate()).padStart(2, '0');
+
+  const jam = String(date.getHours()).padStart(2, '0');
+  const menit = String(date.getMinutes()).padStart(2, '0');
+  const detik = String(date.getSeconds()).padStart(2, '0');
+
+  return `${tahun}-${bulan}-${hari}. ${jam}:${menit}:${detik}`;
+}
+
+  data.forEach(p => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${p.id}</td>
+        <td>${p.nama_mahasiswa}</td>
+        <td>${p.ruang || '-'}</td>
+        <td><b>${p.status}</b></td>
+        <td>${formatTanggal(p.tanggal)}</td>
+        <td>
+          <button onclick="ubahStatus(${p.id},'proses')">Proses</button>
+          <button onclick="ubahStatus(${p.id},'selesai')">Selesai</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+async function ubahStatus(id, status) {
+  const token = localStorage.getItem("token");
+
+  const res = await fetch(API_BASE + "/admin/pengaduan/status/" + id, {
+    method: "PUT",
+    headers: {
+      "Content-Type":"application/json",
+      Authorization: token ? "Bearer " + token : ""
+    },
+    body: JSON.stringify({ status })
+  });
+
+  const j = await res.json();
+  alert(j.message);
+  loadPengaduan();
+}
+
+loadPengaduan();
+</script>
+
+</body>
+</html>

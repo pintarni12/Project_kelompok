@@ -1,0 +1,146 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Form Pengaduan</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">Pengaduan</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="form_pengaduan.html">Form Pengaduan</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="card" style="max-width:900px; margin:auto;">
+      <h3 style="margin-bottom:12px;">Form Pengaduan</h3>
+
+      <div class="form-row">
+        <div class="col">
+          <label>Tanggal</label>
+          <input id="tanggal" type="date">
+        </div>
+        <div class="col">
+          <label>Tempat</label>
+          <input id="tempat" type="text" placeholder="Contoh: Gedung A - Lantai 2">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="col">
+          <label>Kategori</label>
+          <select id="kategori">
+            <option value="kebersihan">Kebersihan</option>
+            <option value="fasilitas">Fasilitas</option>
+            <option value="keamanan">Keamanan</option>
+            <option value="lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Tingkat</label>
+          <select id="tingkat">
+            <option value="rendah">Rendah</option>
+            <option value="sedang">Sedang</option>
+            <option value="tinggi">Tinggi</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="col">
+          <label>Ruang</label>
+          <input id="ruang" type="text" placeholder="Ruang / Lokasi">
+        </div>
+        <div class="col">
+          <label>Penyebab (opsional)</label>
+          <input id="penyebab" type="text" placeholder="Kemungkinan penyebab">
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <label>Efek</label>
+        <input id="efek" type="text" placeholder="Efek yang dirasakan">
+      </div>
+
+      <div style="margin-top:8px;">
+        <label>Deskripsi lengkap</label>
+        <textarea id="deskripsi" placeholder="Jelaskan kronologi dan detail kejadian"></textarea>
+      </div>
+
+      <div style="margin-top:8px;">
+        <label>Upload bukti (opsional)</label>
+        <input id="file" type="file">
+      </div>
+
+      <div style="margin-top:12px; display:flex; gap:8px;">
+        <button class="btn" id="submitPengaduan">Kirim Pengaduan</button>
+        <button class="btn secondary" id="clearBtn">Bersihkan</button>
+      </div>
+
+      <p id="info" style="margin-top:8px;color:green;"></p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("submitPengaduan").addEventListener("click", async () => {
+      const token = localStorage.getItem("token");
+      const user = JSON.parse(localStorage.getItem("user"));
+
+      if (!token || !user || user.role !== "mahasiswa") {
+        alert("Login sebagai mahasiswa dulu");
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("tanggal", document.getElementById("tanggal").value);
+      fd.append("tempat", document.getElementById("tempat").value);
+      fd.append("kategori", document.getElementById("kategori").value);
+      fd.append("tingkat", document.getElementById("tingkat").value);
+      fd.append("ruang", document.getElementById("ruang").value);
+      fd.append("penyebab", document.getElementById("penyebab").value);
+      fd.append("efek", document.getElementById("efek").value);
+      fd.append("deskripsi", document.getElementById("deskripsi").value);
+
+      const file = document.getElementById("file").files[0];
+      if (file) fd.append("file", file);
+
+      try {
+        const res = await fetch("http://localhost:3000/pengaduan/tambah", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + token },
+          body: fd
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          alert(data.message || "Gagal mengirim pengaduan");
+          return;
+        }
+
+        alert("Pengaduan berhasil dikirim");
+        document.getElementById("clearBtn").click();
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    });
+
+    // Tombol bersihkan
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      document.getElementById("tanggal").value = "";
+      document.getElementById("tempat").value = "";
+      document.getElementById("kategori").selectedIndex = 0;
+      document.getElementById("tingkat").selectedIndex = 0;
+      document.getElementById("ruang").value = "";
+      document.getElementById("penyebab").value = "";
+      document.getElementById("efek").value = "";
+      document.getElementById("deskripsi").value = "";
+      document.getElementById("file").value = "";
+    });
+  </script>
+</body>
+</html>
